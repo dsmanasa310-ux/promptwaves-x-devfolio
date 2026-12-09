@@ -1,0 +1,116 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidUserPrivateProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'preferredLanguage', 'theme', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'preferredLanguage', 'theme', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 100
+        && data.preferredLanguage is string
+        && data.preferredLanguage in ['en', 'hi', 'kn', 'ta', 'te', 'mr']
+        && data.theme is string
+        && data.theme in ['dark', 'light']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPaperWorkspace(data, userId) {
+      return data.keys().hasAll(['uid', 'maxPositionPct', 'maxSectorPct', 'maxDrawdownPct', 'minHoldingsCount', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'maxPositionPct', 'maxSectorPct', 'maxDrawdownPct', 'minHoldingsCount', 'updatedAt'])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.maxPositionPct is int
+        && data.maxPositionPct >= 10
+        && data.maxPositionPct <= 50
+        && data.maxSectorPct is int
+        && data.maxSectorPct >= 15
+        && data.maxSectorPct <= 60
+        && data.maxDrawdownPct is int
+        && data.maxDrawdownPct >= 5
+        && data.maxDrawdownPct <= 30
+        && data.minHoldingsCount is int
+        && data.minHoldingsCount >= 1
+        && data.minHoldingsCount <= 10
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId}/private/{docId} {
+      allow get: if isOwner(userId) && isValidId(userId) && docId == 'profile';
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && docId == 'profile'
+        && isValidUserPrivateProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && docId == 'profile'
+        && isValidUserPrivateProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredLanguage', 'theme', 'email', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /users/{userId}/workspaces/{workspaceId} {
+      allow get: if isOwner(userId) && isValidId(userId) && workspaceId == 'default';
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && workspaceId == 'default'
+        && isValidPaperWorkspace(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && workspaceId == 'default'
+        && isValidPaperWorkspace(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['maxPositionPct', 'maxSectorPct', 'maxDrawdownPct', 'minHoldingsCount', 'updatedAt']);
+      allow delete: if false;
+    }
+  }
+}

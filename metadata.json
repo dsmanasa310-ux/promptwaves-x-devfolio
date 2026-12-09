@@ -1,0 +1,6 @@
+{
+  "name": "epoch — Autonomous AI Investment Research Desk",
+  "description": "Autonomous multi-agent AI investment research desk for first-time retail investors in India. Educational research and paper-trading intelligence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,98 @@
+{
+  "entities": {
+    "UserPrivateProfile": {
+      "title": "User Private Profile",
+      "description": "Authenticated user profile and workspace preferences stored in an owner-isolated private subcollection.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth user UID matching the parent document path."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Verified user email address."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "User display name."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["en", "hi", "kn", "ta", "te", "mr"],
+          "description": "Preferred Indian language for Explain My Investment."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["dark", "light"],
+          "description": "UI theme preference."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["uid", "email", "displayName", "preferredLanguage", "theme", "createdAt", "updatedAt"]
+    },
+    "PaperWorkspace": {
+      "title": "Paper Portfolio Guardrails",
+      "description": "Per-user configurable paper-trading risk constraint thresholds.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "maxPositionPct": {
+          "type": "integer",
+          "description": "Maximum single company allocation percentage (10-50)."
+        },
+        "maxSectorPct": {
+          "type": "integer",
+          "description": "Maximum single sector allocation percentage (15-60)."
+        },
+        "maxDrawdownPct": {
+          "type": "integer",
+          "description": "Maximum portfolio drawdown threshold percentage (5-30)."
+        },
+        "minHoldingsCount": {
+          "type": "integer",
+          "description": "Minimum diversification holding count (1-10)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["uid", "maxPositionPct", "maxSectorPct", "maxDrawdownPct", "minHoldingsCount", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/private/profile": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "Owner-only PII and workspace settings document."
+    },
+    "/users/{userId}/workspaces/default": {
+      "schema": { "$ref": "#/entities/PaperWorkspace" },
+      "description": "Owner-only paper portfolio risk constraint settings."
+    }
+  }
+}
