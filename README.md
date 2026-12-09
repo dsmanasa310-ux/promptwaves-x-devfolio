@@ -43,6 +43,7 @@ epoch uses multiple specialised AI agents to research market data, debate invest
 | Data & RAG | Pandas, FAISS / ChromaDB |
 | Database | PostgreSQL |
 | Visualisation | Recharts / Plotly |
+ai tools used- chatgpt, google ai studio-gemini
 
 *Update this section to reflect the technologies actually used.*
 
@@ -56,16 +57,6 @@ epoch uses multiple specialised AI agents to research market data, debate invest
 6. Evaluate risks and create a paper portfolio.
 7. Present clear, explainable insights.
 
-## Hackathon Evaluation
-
-epoch focuses on:
-
-- Forecast accuracy and calibration
-- Citation reliability
-- Resistance to market manipulation
-- Portfolio risk management
-- Explainability and user experience
-- Engineering quality and efficiency
 
 ## Disclaimer
 
