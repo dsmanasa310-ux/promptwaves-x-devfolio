@@ -43,9 +43,9 @@ epoch uses multiple specialised AI agents to research market data, debate invest
 | Data & RAG | Pandas, FAISS / ChromaDB |
 | Database | PostgreSQL |
 | Visualisation | Recharts / Plotly |
-ai tools used- chatgpt, google ai studio-gemini
+| ai tools used | chatgpt, google ai studio-gemini |
 
-*Update this section to reflect the technologies actually used.*
+
 
 ## Project Workflow
 
